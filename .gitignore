@@ -1,2 +1,14 @@
-*.csv
+# data and generated files (too large for GitHub; recreated by the scripts)
 data/
+joblib/
+submissions/
+catboost_info/
+*.joblib
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# editor
+.vscode/
