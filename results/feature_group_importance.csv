@@ -1,0 +1,12 @@
+group,n_features,rmse_increase
+Age,4,16732.370004605444
+Building class,1,124198.58661381112
+Condition,4,46034.23477055927
+Construction,9,6123.555224615149
+Duplicate count,1,14606.04819794165
+Improvements file,61,12496.60835099053
+Living area,11,322805.6022927207
+Location,12,504820.1093431043
+Lot size,5,101889.66816830373
+Rooms and amenities,13,15555.070339109923
+Size and age vs. neighborhood,3,39390.74264831265

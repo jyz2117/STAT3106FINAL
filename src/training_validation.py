@@ -35,18 +35,18 @@ X_unlabeled, dup_groups = joblib.load(PREPROCESSED_EXTRA) # dup info
 cat_cols = X_train.select_dtypes(exclude=['number', 'bool']).columns.tolist() # [P2] text columns (for CatBoost / one-hot)
 
 unwrapped_models = [
-    ('xgb', xgb.XGBRegressor(n_estimators=3960, max_depth=9, learning_rate=0.05, random_state=42, objective='reg:squarederror')),
+    #('xgb', xgb.XGBRegressor(n_estimators=3960, max_depth=9, learning_rate=0.05, random_state=42, objective='reg:squarederror')),
     ('lgb', lgb.LGBMRegressor(n_estimators=11660, max_depth=9, learning_rate=0.05, random_state=42, importance_type='gain', verbose=-1)),
     ('cat', CatBoostRegressor(n_estimators=880, depth=6, learning_rate=0.1, max_ctr_complexity=1, random_seed=42, verbose=False,
                               cat_features=tuple(cat_cols))),
     #('rf', RandomForestRegressor(n_estimators=300, max_depth=15, random_state=42, n_jobs=-1)),
     #('enet', ElasticNet(alpha=0.01, l1_ratio=0.9, random_state=42)),
-    ('mlp', MLPRegressor(hidden_layer_sizes=(64, 32), max_iter=200, early_stopping=True, random_state=42)),
+    #('mlp', MLPRegressor(hidden_layer_sizes=(64, 32), max_iter=200, early_stopping=True, random_state=42)),
     ('lgb_sqrt', lgb.LGBMRegressor(n_estimators=12760, max_depth=9, learning_rate=0.03, random_state=42, importance_type='gain', verbose=-1)),
     ('gam', RidgeCV()),                                              # additive spline model (Lecture 11)
-    ('lasso', Lasso(alpha=0.0005, max_iter=5000, random_state=42)),  # lasso on one-hot features + interactions (Lecture 9)
-    ('lgb_tweedie', lgb.LGBMRegressor(n_estimators=7370, max_depth=9, learning_rate=0.05, random_state=42, importance_type='gain', verbose=-1,
-                                      objective='tweedie', tweedie_variance_power=1.5)),
+    #('lasso', Lasso(alpha=0.0005, max_iter=5000, random_state=42)),  # lasso on one-hot features + interactions (Lecture 9)
+    #('lgb_tweedie', lgb.LGBMRegressor(n_estimators=7370, max_depth=9, learning_rate=0.05, random_state=42, importance_type='gain', verbose=-1,
+                                      #objective='tweedie', tweedie_variance_power=1.5)),
     ('lgb_resid', lgb.LGBMRegressor(n_estimators=5610, max_depth=9, learning_rate=0.05, random_state=42, importance_type='gain', verbose=-1)),
 ]
 
@@ -214,19 +214,6 @@ print(f"{'META':<9} CV RMSE: ${np.mean(nested_scores):>12,.2f}   (nested CV, sd 
 
 
 
-# [COLLIN] ADDED: collinearity of the base learners' predictions.
-# The meta-learner is a linear regression whose "features" are the base models' predictions. When two base
-# models predict almost the same thing, the regression cannot tell them apart, so the weight can move freely
-# between them (the weights become unstable and hard to interpret) and the second model adds little.
-# Three measures, each computed on the dollar scale because that is what the meta-learner is fitted on:
-#   1. correlation of the PREDICTIONS  -- always high, because every model is predicting the same price
-#   2. correlation of the ERRORS (prediction - true price) -- the more useful one for stacking: models whose
-#      errors are less correlated make different mistakes, and that is what a blend can average away
-#   3. VIF (variance inflation factor) of each model = 1 / (1 - R^2), where R^2 comes from regressing that
-#      model's predictions on all the other models' predictions. VIF = 1 means the model is unrelated to the
-#      others; above ~10 is the usual rule of thumb for strong collinearity. A very high VIF means the other
-#      models can already reproduce this one almost exactly.
-#   plus the condition number of the standardised prediction matrix (one overall figure; above ~30 = strong).
 def collinearity_report(title, preds, y_true):
     preds = pd.DataFrame(preds)                              # one column per base model, in dollars
     errors = preds.sub(np.asarray(y_true), axis=0)           # each model's error on each home

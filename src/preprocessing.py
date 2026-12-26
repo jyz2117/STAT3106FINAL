@@ -150,6 +150,7 @@ floor_count.columns = [f'AUX_FLOOR_{_clean(c)}' for c in floor_count.columns]
             # 88% of rows hold a placeholder like 1000 or 9999, so
             # group by property and the year the improvement was built,
             # then create features- the year of the latest improvement, and the amount of recent improvements
+            
 real_year = df_imp.loc[df_imp['YR_BUILT'].between(1800, 2030)].groupby('KAGGLE_ID')['YR_BUILT'] # exclude placeholders
 year_feats = pd.DataFrame({'AUX_NEWEST_YR': real_year.max(), 'AUX_N_DATED': real_year.size()})
 
@@ -266,7 +267,9 @@ X_unlabeled = df_unlabeled[X_train.columns]
 
 
 joblib.dump((X_train, X_test, y_train, y_test, df, df_imp_agg), PREPROCESSED)
-joblib.dump((X_unlabeled, dup_groups.loc[X_train.index]), PREPROCESSED_EXTRA)
+# duplicate groups for every labeled row (train AND held-out test), so refit_full.py can keep
+# identical homes in the same fold when it refits on all the data. Callers index it with .loc[...]
+joblib.dump((X_unlabeled, dup_groups), PREPROCESSED_EXTRA)
 
 
 

@@ -18,11 +18,13 @@ SUBMISSION_DIR = ROOT / "submissions"     # Kaggle submission files (not in git)
 RESULTS_DIR = ROOT / "results"            # small result tables (tuning runs, importances)
 FIGURES_DIR = ROOT / "figures"
 EDA_FIGURES_DIR = FIGURES_DIR / "eda"     # plots from data_visualization.py
+REPORT_FIGURES_DIR = FIGURES_DIR / "report"  # presentation plots from data_visualization.py
 
 # files that one script writes and other scripts read
 PREPROCESSED = JOBLIB_DIR / "preprocessing.joblib"              # written by preprocessing.py
 PREPROCESSED_EXTRA = JOBLIB_DIR / "preprocessing_extra.joblib"  # written by preprocessing.py
 MODEL = JOBLIB_DIR / "model.joblib"                             # written by training_validation.py
+MODEL_FULL = JOBLIB_DIR / "model_full.joblib"                   # written by refit_full.py
 
-for _d in (JOBLIB_DIR, SUBMISSION_DIR, RESULTS_DIR, EDA_FIGURES_DIR):
+for _d in (JOBLIB_DIR, SUBMISSION_DIR, RESULTS_DIR, EDA_FIGURES_DIR, REPORT_FIGURES_DIR):
     _d.mkdir(parents=True, exist_ok=True)
