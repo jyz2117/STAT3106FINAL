@@ -1,15 +1,10 @@
--- 03_features.sql: join homes to their improvements and build the model features
---
---   features  one row per home, the table the models are trained on
---
--- Each step adds columns to the one before it. NULLIF(x, 0) avoids dividing by zero: the result is NULL.
+-- 03_features.sql: 
 
 CREATE OR REPLACE TABLE features AS
 WITH joined AS (
-    -- LEFT JOIN keeps homes without improvements; they had none, so their counts and areas are 0
     SELECT h.*,
            CAST(COALESCE(COLUMNS(i.* EXCLUDE (KAGGLE_ID, AUX_NEWEST_YR, AUX_N_DATED, AUX_MAIN_WALL)), 0) AS DOUBLE),
-           i.AUX_NEWEST_YR,                     -- stays NULL when no structure has a real year
+           i.AUX_NEWEST_YR,
            CAST(COALESCE(i.AUX_N_DATED, 0) AS DOUBLE) AS AUX_N_DATED,
            COALESCE(i.AUX_MAIN_WALL, 'NONE') AS AUX_MAIN_WALL
     FROM homes_clean h
@@ -34,7 +29,6 @@ scored AS (
     FROM joined
 ),
 
--- sizes and ratios of the home itself
 ratios AS (
     SELECT *,
            TOT_LIVING_AREA_SF + TOTAL_AUX_AREA AS TOTAL_USABLE_SPACE,
@@ -50,7 +44,6 @@ ratios AS (
     FROM scored
 ),
 
--- an assessor values a building as cost per sq ft x area x share left after depreciation x share complete
 effective AS (
     SELECT *,
            TOT_LIVING_AREA_SF
@@ -66,7 +59,6 @@ effective_total AS (
     FROM effective
 ),
 
--- what is typical in the home's neighborhood (MAP_INFO_2), without using the target
 neighborhood AS (
     SELECT *,
            MEDIAN(TOT_LIVING_AREA_SF) OVER nbhd AS NBX_MED_LIVING,
@@ -79,7 +71,6 @@ neighborhood AS (
     WINDOW nbhd AS (PARTITION BY MAP_INFO_2)
 )
 
--- how the home compares with its neighborhood
 SELECT *,
        TOT_LIVING_AREA_SF / NULLIF(NBX_MED_LIVING, 0) AS LIVING_VS_NBHD,
        ACT_AGE - NBX_MED_AGE                          AS AGE_VS_NBHD,
