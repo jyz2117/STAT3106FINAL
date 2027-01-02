@@ -375,11 +375,6 @@ save(fig, "base_model_importance.png")
 
             ### 8. HOLDOUT ERROR BY LOCATION AND INCOME LEVEL
 
-            # checked by hand: data_all_unblinded.csv = the training + Kaggle test rows, plus Y for the test rows and
-            # one new column, ACCOUNT_NUM. It has no income column, and CITY, SCHOOLS, SPECIAL_DIST, MAP_INFO_1 and
-            # MAP_INFO_2 are the same hashed codes as in the training file (only ZONING is readable), so the location
-            # groups below are labeled with their codes. HOSPITALS and JNR_COLLEGE have one value each, so they are left out.
-
 LOCATION_COLS = ['CITY', 'SCHOOLS', 'ZONING', 'SPECIAL_DIST', 'MAP_INFO_1', 'MAP_INFO_2']
 MIN_HOMES = 30  # groups with fewer holdout homes are too noisy to rank
 TOP_N = 5
@@ -407,7 +402,7 @@ def percent(v, _=None):
 def plot_group_error(table, title, name):
     """one row of bars per group: mean error, SD of the error, and typical percent error"""
     print(f"\n{title}\n{table.round(3).to_string()}")
-    labels = [f"{g}\n{n:,} homes, {above:.0%} predicted too high".replace('$', r'\$')  # \$ = a plain dollar sign, not math text
+    labels = [f"{g}\n{n:,} homes, {above:.0%} predicted too high".replace('$', r'\$')  # \$ = plain dollar sign, not math text
               for g, n, above in zip(table.index, table['homes'], table['share_above'])]
     fig, axes = plt.subplots(1, 3, figsize=(16, 0.75 * len(table) + 1.8), sharey=True)
     for ax, col, panel, fmt in [(axes[0], 'mean_error', "Mean error (predicted − actual)", exact_dollars),
@@ -427,15 +422,12 @@ def plot_group_error(table, title, name):
     fig.tight_layout()
     save(fig, name)
 
-# location: the groups with the largest RMSE
 for col in LOCATION_COLS:
     table = error_by_group(col)
     table = table[table['homes'] >= MIN_HOMES]
     plot_group_error(table.nlargest(TOP_N, 'rmse'), name=f"error_by_{col.lower()}.png",
                      title=f"{col}: {TOP_N} largest RMSEs of the {len(table):,} groups with {MIN_HOMES}+ holdout homes")
 
-# income level: not in the data, so it is approximated by the median home value of the home's neighborhood (MAP_INFO_2),
-# cut into five equal-sized levels. Holdout homes are left out of the medians so no home's own price sets its level.
 INCOME_LEVELS = ['Low', 'Lower-middle', 'Middle', 'Upper-middle', 'High']
 nbhd_value = unblinded.drop(index=holdout.index).groupby('MAP_INFO_2')['Y'].median()
 by_home['INCOME_LEVEL'], edges = pd.qcut(by_home['MAP_INFO_2'].map(nbhd_value), len(INCOME_LEVELS), labels=INCOME_LEVELS,

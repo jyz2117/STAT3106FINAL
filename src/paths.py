@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # folders
 DATA_DIR = ROOT / "data"                  # raw Kaggle CSVs (not in git)
+SQL_DIR = ROOT / "sql"                    # queries run by features_sql.py
 JOBLIB_DIR = ROOT / "joblib"              # every .joblib that is written or loaded (not in git)
 SUBMISSION_DIR = ROOT / "submissions"     # Kaggle submission files (not in git)
 RESULTS_DIR = ROOT / "results"            # small result tables (tuning runs, importances)
